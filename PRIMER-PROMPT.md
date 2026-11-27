@@ -1,0 +1,5 @@
+Lee AGENTS.md y los tres documentos de docs/. Antes de escribir código, abre referencias/invitacion-original.png y examina el SVG original. Desarrolla en esta carpeta la invitación móvil de Socado, lista para desplegar en Vercel.
+
+Usa el afiche tal cual como composición: conserva el mapa, la torre, el logo, «save the date» y el mensaje en sus posiciones originales. Sin navbar ni footer. Reemplaza el bloque impreso de datos por un ticket interactivo superpuesto en la parte inferior del mapa, con fecha, dirección y Google Maps. Omite la hora de las tandas. Anima la construcción de las calles, la elevación de la torre, la aparición del logo y después el contenido.
+
+Implementa las dos fases en la misma URL, con los beneficios y enlaces del brief. Programa el cambio para el 8 de diciembre de 2026 a las 7:00 p. m. de Venezuela y deja un acceso rápido para ajustar esa hora en producción. Puedes usar Next.js y TypeScript. Implementa y prueba el proyecto, compara una captura móvil con la referencia y entrega los comandos para ejecutarlo y desplegarlo.

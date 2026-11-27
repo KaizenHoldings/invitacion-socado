@@ -1,0 +1,172 @@
+@font-face {
+  font-family: Raleway;
+  src: url('/fuentes/raleway.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Outfit;
+  src: url('/fuentes/outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --azul: #063547;
+  --papel: #f2eae6;
+  font-family: Outfit, sans-serif;
+  color: white;
+  background: #0b3546;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-underline-offset: .24em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-offset: 3px; }
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.escena {
+  display: grid; min-height: 100svh; place-items: center;
+}
+.soporte { width: 100%; max-width: 44rem; container-type: inline-size; }
+@media (min-width: 700px) {
+  .soporte { width: clamp(28rem, 75svh, 44rem); }
+}
+.afiche {
+  isolation: isolate; position: relative; overflow: hidden;
+  min-height: 133.334cqw; padding: 96.4cqw 0 6cqw;
+  background-color: #0b3546;
+}
+.arte { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; }
+.arte > image, .arte > .rotulo { pointer-events: none; }
+.torre-enlace { cursor: pointer; }
+.torre-halo { opacity: .3; }
+.torre-enlace:is(:hover, :focus-visible) .torre-halo { animation: none; opacity: .68; }
+.continuacion {
+  position: absolute; z-index: -1; inset: 133.332cqw 0 0;
+  background: url('/arte/mapa.webp') center bottom / 100% auto no-repeat;
+  transform: scaleY(-1);
+}
+.ticket {
+  width: min(87%, 23.5rem); margin-inline: auto; position: relative;
+  border-radius: .62rem; background: #073647; color: #fff;
+  box-shadow: 0 2px 9px #001e2a33;
+}
+.entrada {
+  display: grid; grid-template-columns: minmax(4.5rem, 29%) 1fr;
+  border: 1px solid #bdcecf; border-radius: inherit;
+  text-decoration: none; overflow: hidden;
+}
+.fecha {
+  background: var(--papel); color: var(--azul); display: flex;
+  flex-direction: column; justify-content: center; align-items: center;
+  padding: .35rem .25rem; border-right: 1px dashed #597783;
+}
+.fecha-numero { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.dia-semana { font-size: .8rem; font-weight: 550; line-height: 1.15; }
+.dia { font: 400 clamp(2.5rem, 10.7cqw, 3.6rem)/1 Outfit, sans-serif; letter-spacing: -.065em; padding-right: .06em; }
+.mes { margin-top: .24rem; font-size: .8rem; font-weight: 550; letter-spacing: .04em; }
+.ubicacion { min-width: 0; align-self: center; display: grid; padding: .62rem .75rem .65rem; gap: .18rem; }
+.ubicacion strong { font: 600 1.23rem/1.1 Raleway, sans-serif; }
+.direccion { font: 400 .91rem/1.28 Outfit, sans-serif; }
+.accion-mapa { display: flex; align-items: center; gap: .3rem; font-size: .88rem; margin-top: .28rem; text-decoration: underline; text-underline-offset: .19em; }
+.accion-mapa svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; }
+@container (max-width: 17.5rem) {
+  .entrada { grid-template-columns: 1fr; }
+  .fecha { flex-direction: row; gap: .6rem; border-right: 0; border-bottom: 1px dashed #597783; }
+  .dia { font-size: 1.8rem; }
+  .mes { margin: 0; }
+  .ubicacion { overflow-wrap: anywhere; }
+}
+.entrada:hover .accion-mapa { color: #d3eaf2; }
+.ver-beneficios {
+  display: flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 40px; padding: .25rem .6rem; border-radius: .5rem;
+  background: var(--papel); color: var(--azul); font-size: .92rem;
+  font-weight: 600; letter-spacing: .01em; text-decoration: none;
+}
+.flecha-beneficios {
+  display: grid; place-items: center; width: 1.35rem; height: 1.35rem;
+  border: 1px solid currentColor; border-radius: 50%;
+}
+.flecha-beneficios svg { width: .75rem; height: .75rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ver-beneficios:hover { background: #e6f0ee; }
+.ticket:has(.ver-beneficios) .entrada { border-radius: .62rem .62rem 0 0; }
+.ticket:has(.ver-beneficios) .ver-beneficios { border-radius: 0 0 .62rem .62rem; }
+#beneficios {
+  background: var(--papel); color: var(--azul); padding: clamp(2rem, 6vw, 5rem) max(6vw, calc((100vw - 60rem)/2));
+  scroll-margin-top: 0; min-height: 75svh;
+}
+#beneficios h2, #beneficios h3 { font-family: Raleway, sans-serif; letter-spacing: -.045em; line-height: 1.05; margin: 0; }
+#beneficios h2 { font-size: clamp(2.7rem, 7vw, 5rem); font-weight: 400; margin-bottom: 2.2rem; }
+.introduccion-beneficios { max-width: 34rem; margin: -1.35rem 0 2.4rem; color: #42616a; line-height: 1.55; }
+.grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.35rem; }
+.tarjeta-beneficio {
+  --acento: #5c8ea0;
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  min-height: 100%; padding: clamp(1.4rem, 3.5vw, 2rem);
+  border: 1px solid #d8e2df; border-radius: 1.15rem; background: #fff;
+  box-shadow: 0 12px 32px #06354712;
+}
+.tarjeta-beneficio::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: var(--acento); }
+.tarjeta-cafe { --acento: #b45b38; }
+.etiqueta-beneficio {
+  color: var(--acento); font-size: .73rem; font-weight: 700;
+  letter-spacing: .12em; line-height: 1.3; margin-bottom: .8rem; text-transform: uppercase;
+}
+#beneficios .grupos h3 { font-size: clamp(1.8rem, 4vw, 2.25rem); }
+.logo-workclub { display: block; width: 8rem; height: auto; }
+#beneficios .grupos p { margin: .8rem 0 1.1rem; color: #42616a; line-height: 1.5; }
+#beneficios .grupos ul { display: grid; gap: .7rem; margin: 0 0 1.45rem; padding: 0; list-style: none; }
+#beneficios .grupos li { display: flex; align-items: flex-start; gap: .7rem; margin: 0; line-height: 1.5; }
+#beneficios .grupos li::before {
+  content: ''; width: .55rem; height: .55rem; flex: none; margin-top: .48rem;
+  border-radius: 50%; background: var(--acento);
+}
+.enlace-beneficio {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 48px; margin-top: auto; padding: .75rem 0 .2rem;
+  border-top: 1px solid #e2eae8; color: var(--azul);
+  font-weight: 650; text-decoration: none;
+}
+.icono-enlace {
+  display: grid; place-items: center; width: 2rem; height: 2rem; flex: none;
+  border-radius: 50%; background: #edf3f2; color: var(--azul);
+}
+.icono-enlace svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.enlace-beneficio:hover .icono-enlace, .enlace-beneficio:focus-visible .icono-enlace { background: var(--azul); color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .ver-beneficios, .flecha-beneficios, .icono-enlace, .icono-enlace svg {
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
+  }
+  .ver-beneficios:hover .flecha-beneficios, .ver-beneficios:focus-visible .flecha-beneficios,
+  .enlace-beneficio:hover .icono-enlace svg, .enlace-beneficio:focus-visible .icono-enlace svg {
+    transform: translate(2px, -1px);
+  }
+  .afiche {
+    --inicio-ticket: 2.54s;
+    --duracion-ticket: .55s;
+  }
+  .altura {
+    transform-box: fill-box; transform-origin: center bottom;
+    animation: levantar .84s cubic-bezier(.38,.05,.25,1) both;
+  }
+  .logo { animation: aparecer .42s ease-out .94s both; }
+  .rotulo { animation: aparecer .42s ease-out 1.46s both; }
+  .mensaje { animation: aparecer .46s ease-out 1.98s both; }
+  .ticket { animation: aparecer var(--duracion-ticket) ease-out var(--inicio-ticket) both; }
+  .torre-halo {
+    animation: pulso-torre 3.2s ease-in-out calc(var(--inicio-ticket) + var(--duracion-ticket)) infinite both;
+  }
+}
+@keyframes aparecer {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+@keyframes levantar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pulso-torre {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .58; }
+}
+

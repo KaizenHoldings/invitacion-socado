@@ -1,0 +1,64 @@
+import { evento } from '../lib/evento'
+
+// Coordenadas del artboard de Illustrator. La reserva cubre ambas impresiones
+// de la torre. Se resta del mapa y se repone junto con la torre al levantarla.
+const reserva = 'M348 187L366 171L417 169L452 189L452 324L474 341L502 361L518 391L390 474L329 423L336 385L329 343L349 323Z'
+// Contorno del trazo exterior, en las coordenadas de la imagen de la torre.
+const siluetaTorre = `
+  M79 521 L79 103 Q79 92 83 87 L90 81 L92 63 Q94 55 102 51
+  L120 41 Q122 33 132 28 L154 19 Q155 13 166 10 L184 5 Q194 2 207 2
+  L306 3 Q316 3 323 9 L335 17 Q345 16 352 23 L363 33 Q374 34 380 43
+  L397 64 Q401 67 400 73 L399 96 L408 103 L408 522
+  L475 584 Q478 587 478 593 L478 609 L491 602 Q497 599 503 604
+  L588 671 Q591 675 591 681 L591 707 L642 753 Q652 763 639 773
+  L212 1024 Q201 1031 191 1022 L13 859 Q6 854 11 844
+  C30 811 42 776 38 733 C35 694 23 656 7 625 C-10 590 28 560 79 521 Z
+`
+const encuadreTorre = { x: 331.22, y: 172.73, width: 185.76, height: 299.28 }
+
+export function Afiche() {
+  return <svg className="arte" viewBox="0 0 609.49 812.65" focusable="false">
+    <defs>
+      <image id="barrio" href="/arte/mapa.webp" x="-.15" width="609.84" height="812.88" preserveAspectRatio="none" />
+      <clipPath id="recorte-torre"><path d={siluetaTorre}/></clipPath>
+      <filter id="halo-torre">
+        <feGaussianBlur stdDeviation="5"/>
+      </filter>
+      <clipPath id="zona-torre"><path d={reserva} /></clipPath>
+      <clipPath id="sin-torre"><path clipRule="evenodd" d={'M-1 -1H611V814H-1Z ' + reserva}/></clipPath>
+      <clipPath id="levantamiento"><rect className="altura" x="326" y="165" width="198" height="312"/></clipPath>
+    </defs>
+    <use href="#barrio" clipPath="url(#sin-torre)" aria-hidden="true"/>
+    <g clipPath="url(#levantamiento)">
+      <use href="#barrio" clipPath="url(#zona-torre)" aria-hidden="true"/>
+      <svg {...encuadreTorre} viewBox="0 0 650 1045" preserveAspectRatio="none" overflow="visible">
+        <a className="torre-enlace" href={evento.maps} target="_blank" rel="noopener noreferrer"
+          aria-label="Torre BNC en Google Maps" tabIndex={0}>
+          <path className="torre-halo" d={siluetaTorre} fill="none" stroke="white" strokeWidth="7"
+            filter="url(#halo-torre)" pointerEvents="none" aria-hidden="true"/>
+          <path className="torre-silueta" d={siluetaTorre} fill="#0b3546" aria-hidden="true"/>
+          <image href="/arte/torre.webp" width="650" height="1045" clipPath="url(#recorte-torre)"
+            pointerEvents="none" aria-hidden="true"/>
+        </a>
+      </svg>
+    </g>
+    <image className="logo" href="/arte/logo.svg" width="609.49" height="812.65" aria-hidden="true"/>
+    <g className="rotulo" aria-hidden="true">
+      <g fill="#083646" stroke="#083646" strokeWidth="14.33">
+        <rect x="152.28" y="219.2" width="141.48" height="44.11" rx="6.51"/>
+        <Letras />
+      </g>
+      <rect fill="#fff" x="152.28" y="219.2" width="141.48" height="44.11" rx="6.51"/>
+      <g fill="#fff"><Letras visible /></g>
+    </g>
+    <image className="mensaje" href="/arte/mensaje.svg" width="609.49" height="812.65" aria-hidden="true"/>
+  </svg>
+}
+
+function Letras({ visible = false }: { visible?: boolean }) {
+  return <g fontFamily="Raleway" fontSize="45.48" fontWeight="700">
+    <text x="152.28" y="215.42">save</text>
+    <text x="255.63" y="215.42" fontWeight="300" fontSize="25.99">the</text>
+    <text x="162.7" y="256.34" xmlSpace="preserve" fill={visible ? '#073647' : undefined}>{' date'}</text>
+  </g>
+}

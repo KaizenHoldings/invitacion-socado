@@ -1,0 +1,157 @@
+import { test, expect } from '@playwright/test'
+import { mkdir, writeFile, rename } from 'node:fs/promises'
+import sharp from 'sharp'
+import { evento } from '../lib/evento'
+
+async function reloj(ahoraInicial: string, horaBeneficios = '20:00', avanzar = false) {
+  await mkdir('test-results', { recursive: true })
+  const ruta = 'test-results/reloj.json'
+  await writeFile(ruta + '.tmp', JSON.stringify({
+    ahoraInicial, horaBeneficios, inicioReal: avanzar ? new Date().toISOString() : undefined
+  }))
+  await rename(ruta + '.tmp', ruta)
+}
+
+test.beforeEach(async () => { await reloj('2026-12-01T12:00:00-04:00') })
+
+for (const ancho of [320, 390, 430]) {
+  test('Afiche y ticket a ' + ancho + ' px', async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 844 })
+    const errores: Error[] = []
+    page.on('pageerror', e => errores.push(e))
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.getByRole('link', { name: /Abrir en Google Maps/ })).toHaveAttribute('href', 'https://maps.app.goo.gl/HyTpspYDvZEJmTQE8')
+    await expect(page.locator('body')).not.toContainText(/7:00|20:00|hot desk|café gratis/i)
+    const afiche = (await page.locator('.afiche').boundingBox())!
+    const ticket = (await page.locator('.ticket').boundingBox())!
+    expect(ticket.y).toBeGreaterThan(afiche.y + ancho * .935)
+    expect(ticket.x).toBeGreaterThan(afiche.x + 6)
+    expect(ticket.y + ticket.height).toBeLessThan(afiche.y + afiche.height - 6)
+    expect(await page.locator('.entrada').evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+    await expect(page.locator('.altura')).toHaveCSS('animation-name', 'none')
+    await expect(page.locator('.ticket')).toHaveCSS('animation-name', 'none')
+    const captura = await page.locator('.afiche').screenshot({path: 'test-results/afiche-' + ancho + '.png'})
+    const alto = Math.floor(ancho * .94)
+    const region = { left: 0, top: 0, width: ancho, height: alto }
+    const original = await sharp('referencias/invitacion-original.png').resize({width: ancho}).extract(region).removeAlpha().raw().toBuffer()
+    const actual = await sharp(captura).extract(region).removeAlpha().raw().toBuffer()
+    const diferencia = actual.reduce((s, v, i) => s + Math.abs(v - original[i]), 0) / actual.length
+    expect(diferencia).toBeLessThan(5)
+    expect(errores).toEqual([])
+  })
+}
+
+test('El ticket admite texto ampliado y abre el pin desde el móvil', async ({page, context}) => {
+  await page.setViewportSize({width: 320, height: 568})
+  await page.goto('/')
+  await page.addStyleTag({content: 'html { font-size: 200% }'})
+  const entrada = page.getByRole('link', {name: /Abrir en Google Maps/})
+  expect(await entrada.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+  await context.route('https://maps.app.goo.gl/**', route => route.fulfill({body: 'Maps'}))
+  const ventana = page.waitForEvent('popup')
+  await entrada.click()
+  await expect(await ventana).toHaveURL('https://maps.app.goo.gl/HyTpspYDvZEJmTQE8')
+})
+
+test('La torre abre el mismo pin del ticket y respeta el movimiento reducido', async ({browser, baseURL}) => {
+  const context = await browser.newContext({
+    baseURL, viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce'
+  })
+  try {
+    await context.route('https://maps.app.goo.gl/**', route => route.fulfill({body: 'Maps'}))
+    const page = await context.newPage()
+    await page.goto('/')
+    const torre = page.getByRole('link', {name: 'Torre BNC en Google Maps'})
+    const destino = await page.locator('.entrada').getAttribute('href')
+    await expect(torre).toHaveAttribute('href', destino!)
+    const halo = torre.locator('.torre-halo')
+    await expect(halo).toHaveCSS('animation-name', 'none')
+    await page.keyboard.press('Tab')
+    await expect(torre).toBeFocused()
+    const teclado = page.waitForEvent('popup')
+    await page.keyboard.press('Enter')
+    await expect(await teclado).toHaveURL(destino!)
+    const toque = page.waitForEvent('popup')
+    await torre.locator('.torre-silueta').tap()
+    await expect(await toque).toHaveURL(destino!)
+    await page.emulateMedia({reducedMotion: 'no-preference'})
+    await torre.evaluate(enlace => (enlace as unknown as SVGAElement).blur())
+    await page.mouse.move(2, 2)
+    await expect(halo).toHaveCSS('animation-name', 'pulso-torre')
+  } finally {
+    await context.close()
+  }
+})
+
+test('Corte inclusivo en Caracas, HTML del servidor y caché', async ({request}) => {
+  for (const [iso, abierto] of [
+    ['2026-12-08T19:59:59-04:00', false],
+    ['2026-12-08T20:00:00-04:00', true]
+  ] as const) {
+    await reloj(iso)
+    const html = await request.get('/?vista=beneficios')
+    expect((await html.text()).includes('1 día de hot desk.')).toBe(abierto)
+    expect(html.headers()['cache-control']).toContain('no-store')
+    const api = await request.get('/api/fase')
+    expect(Boolean((await api.json()).beneficios)).toBe(abierto)
+    expect(api.headers()['cache-control']).toContain('no-store')
+  }
+})
+
+test('La sesión abierta cruza el nuevo corte y puede consultar sus beneficios', async ({page}) => {
+  await reloj('2026-12-08T19:29:57-04:00', '19:30', true)
+  await page.goto('/')
+  await expect(page.getByRole('link', {name:'Ver mis beneficios'})).toHaveCount(0)
+  await page.evaluate(() => { document.documentElement.dataset.sesion = 'abierta' })
+  const ver = page.getByRole('link', {name:'Ver mis beneficios'})
+  await expect(ver).toBeVisible({timeout: 6000})
+  expect((await ver.boundingBox())?.height).toBeLessThan(44)
+  expect(await page.locator('html').getAttribute('data-sesion')).toBe('abierta')
+  await ver.click()
+  await expect(page.getByRole('heading', {name:'Tus beneficios'})).toBeInViewport()
+  const grupos = page.locator('#beneficios article')
+  await expect(grupos.nth(0).getByRole('listitem')).toHaveCount(3)
+  await expect(grupos.nth(1).getByRole('listitem')).toHaveCount(2)
+  await expect(grupos.nth(0).getByRole('heading', {name: 'Workclub'}).locator('img')).toHaveAttribute('src', '/arte/workclub.svg')
+  await expect(page.getByRole('link', {name: 'Conoce Workclub'})).toHaveAttribute('href', evento.workclub)
+  await expect(page.locator('.delivery-beneficio')).toHaveCount(0)
+})
+
+test('Ajustar la hora se refleja solo y también al volver a la página o a la red', async ({page}) => {
+  await reloj('2026-12-08T19:12:00-04:00')
+  await page.goto('/')
+  const seccion = page.locator('#beneficios')
+  await expect(seccion).toBeVisible()
+  await reloj('2026-12-08T19:12:00-04:00', '19:30')
+  await expect(seccion).toHaveCount(0, {timeout: 34_000})
+  await reloj('2026-12-08T19:30:00-04:00', '19:30')
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(seccion).toBeVisible()
+  await reloj('2026-12-08T19:12:00-04:00', '19:30')
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(seccion).toHaveCount(0)
+})
+
+test('Orden de entrada, escritorio y paisaje', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const tiempos = await page.evaluate(() => ['.altura','.logo','.rotulo','.mensaje','.ticket'].map(sel => {
+    const estilo = getComputedStyle(document.querySelector(sel)!)
+    return [parseFloat(estilo.animationDelay), parseFloat(estilo.animationDuration)]
+  }))
+  expect(tiempos[0][0]).toBe(0)
+  for (const [i, [inicio, duracion]] of tiempos.entries()) {
+    expect(duracion).toBeGreaterThan(0)
+    if (i > 0) expect(inicio).toBeGreaterThan(tiempos[i - 1][0] + tiempos[i - 1][1])
+  }
+  for (const [width,height] of [[1366,768],[844,390]]) {
+    await page.setViewportSize({width,height})
+    const art = (await page.locator('.arte').boundingBox())!
+    expect(art.width / art.height).toBeCloseTo(609.49 / 812.65, 3)
+    expect(art.x).toBeCloseTo((width-art.width)/2, 0)
+    await page.locator('.entrada').scrollIntoViewIfNeeded()
+    await expect(page.locator('.entrada')).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  }
+})

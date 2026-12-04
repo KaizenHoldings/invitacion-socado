@@ -27,7 +27,7 @@ for (const ancho of [320, 390, 430]) {
     await expect(page.locator('body')).not.toContainText(/7:00|20:00|hot desk|café gratis/i)
     const afiche = (await page.locator('.afiche').boundingBox())!
     const ticket = (await page.locator('.ticket').boundingBox())!
-    expect(ticket.y).toBeGreaterThan(afiche.y + ancho * .935)
+    expect(ticket.y).toBeCloseTo(afiche.y + ancho * .996, 0)
     expect(ticket.x).toBeGreaterThan(afiche.x + 6)
     expect(ticket.y + ticket.height).toBeLessThan(afiche.y + afiche.height - 6)
     expect(await page.locator('.entrada').evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
@@ -175,9 +175,34 @@ test('Ajustar la hora se refleja solo y también al volver a la página o a la r
   await expect(seccion).toHaveCount(0)
 })
 
+test('La entrada espera la ilustración y el ticket aparece si la descarga falla', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  let liberar = () => {}
+  const descarga = new Promise<void>(resolve => { liberar = resolve })
+  await page.route('**/arte/torre.webp', async route => {
+    await descarga
+    await route.continue()
+  })
+  try {
+    await page.goto('/', {waitUntil:'domcontentloaded'})
+    await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'cargando')
+    await expect(page.locator('.ticket')).toBeHidden()
+  } finally {
+    liberar()
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
+
+  await page.unroute('**/arte/torre.webp')
+  await page.route('**/arte/torre.webp', route => route.abort())
+  await page.reload()
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada-afiche')
+  await expect(page.locator('.ticket')).toBeVisible()
+})
+
 test('Orden de entrada, escritorio y paisaje', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
   const tiempos = await page.evaluate(() => ['.altura','.logo','.rotulo','.mensaje','.ticket'].map(sel => {
     const estilo = getComputedStyle(document.querySelector(sel)!)
     return [parseFloat(estilo.animationDelay), parseFloat(estilo.animationDuration)]
@@ -185,7 +210,10 @@ test('Orden de entrada, escritorio y paisaje', async ({page}) => {
   expect(tiempos[0][0]).toBe(0)
   for (const [i, [inicio, duracion]] of tiempos.entries()) {
     expect(duracion).toBeGreaterThan(0)
-    if (i > 0) expect(inicio).toBeGreaterThan(tiempos[i - 1][0] + tiempos[i - 1][1])
+    if (i > 0) {
+      expect(inicio).toBeGreaterThan(tiempos[i - 1][0])
+      expect(inicio).toBeLessThan(tiempos[i - 1][0] + tiempos[i - 1][1])
+    }
   }
   for (const [width,height] of [[1366,768],[844,390]]) {
     await page.setViewportSize({width,height})

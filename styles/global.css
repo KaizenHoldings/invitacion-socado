@@ -37,13 +37,20 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-off
 }
 .afiche {
   isolation: isolate; position: relative;
-  min-height: 133.334cqw; padding: 96.4cqw 0 6cqw;
+  min-height: 133.334cqw; padding: 99.6cqw 0 2.8cqw;
 }
 .arte { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; overflow: visible; }
 .arte > image, .arte > .rotulo { pointer-events: none; }
-.torre-enlace { cursor: pointer; }
+.marco-torre { position: absolute; pointer-events: none; }
+.cortina-torre, .altura, .altura > svg { width: 100%; height: 100%; }
+.cortina-torre { overflow: hidden; }
+.altura > svg { display: block; }
+.torre-enlace { cursor: pointer; pointer-events: visiblePainted; }
 .torre-halo { opacity: .3; }
-.torre-enlace:is(:hover, :focus-visible) .torre-halo { animation: none; opacity: .68; }
+.torre-enlace:focus-visible .torre-halo { animation: none; opacity: .68; }
+@media (hover: hover) {
+  .torre-enlace:hover .torre-halo { animation: none; opacity: .68; }
+}
 .ticket {
   width: min(87%, 23.5rem); margin-inline: auto; position: relative;
   border-radius: .62rem; background: #073647; color: #fff;
@@ -141,26 +148,31 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-off
     transform: translate(2px, -1px);
   }
   .afiche {
-    --inicio-ticket: 2.54s;
-    --duracion-ticket: .55s;
+    --duracion-torre: .88s;
+    --easing-torre: cubic-bezier(.38,.05,.25,1);
+    --inicio-ticket: 1.89s;
+    --duracion-ticket: .48s;
   }
-  .altura {
-    transform-box: fill-box; transform-origin: center bottom;
-    animation: levantar .84s cubic-bezier(.38,.05,.25,1) both;
+  [data-entrada-afiche="cargando"] :is(.marco-torre, .logo, .rotulo, .mensaje, .ticket) {
+    visibility: hidden;
   }
-  .logo { animation: aparecer .42s ease-out .94s both; }
-  .rotulo { animation: aparecer .42s ease-out 1.46s both; }
-  .mensaje { animation: aparecer .46s ease-out 1.98s both; }
-  .ticket { animation: aparecer var(--duracion-ticket) ease-out var(--inicio-ticket) both; }
-  .torre-halo {
+  /* La cortina sube y la imagen compensa el desplazamiento para quedar anclada. */
+  [data-entrada-afiche="lista"] .cortina-torre { animation: subir-cortina var(--duracion-torre) var(--easing-torre) backwards; }
+  [data-entrada-afiche="lista"] .altura { animation: anclar-torre var(--duracion-torre) var(--easing-torre) backwards; }
+  [data-entrada-afiche="lista"] .logo { animation: aparecer .42s ease-out .85s backwards; }
+  [data-entrada-afiche="lista"] .rotulo { animation: aparecer .42s ease-out 1.19s backwards; }
+  [data-entrada-afiche="lista"] .mensaje { animation: aparecer .46s ease-out 1.53s backwards; }
+  [data-entrada-afiche="lista"] .ticket { animation: aparecer var(--duracion-ticket) ease-out var(--inicio-ticket) backwards; }
+  [data-entrada-afiche] :is(.marco-torre:focus-within .cortina-torre, .marco-torre:focus-within .altura, .ticket:focus-within) {
+    animation: none;
+  }
+  :where(:root:not([data-entrada-afiche="cargando"])) .torre-halo {
     animation: pulso-torre 3.2s ease-in-out calc(var(--inicio-ticket) + var(--duracion-ticket)) infinite both;
   }
 }
-@keyframes aparecer {
-  from { opacity: 0; visibility: hidden; }
-  to { opacity: 1; visibility: visible; }
-}
-@keyframes levantar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subir-cortina { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes anclar-torre { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 @keyframes pulso-torre {
   0%, 100% { opacity: .15; }
   50% { opacity: .58; }

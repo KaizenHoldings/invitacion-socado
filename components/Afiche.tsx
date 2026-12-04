@@ -15,6 +15,8 @@ const siluetaTorre = `
   C30 811 42 776 38 733 C35 694 23 656 7 625 C-10 590 28 560 79 521 Z
 `
 const encuadreTorre = { x: 331.22, y: 172.73, width: 185.76, height: 299.28 }
+const ventanaTorre = { x: 326, y: 165, ancho: 198, alto: 312 }
+const escalaPlano = 100 / 609.49
 
 // Origen de la línea base, ángulo y ancho medidos en el mapa.
 const nombresCalles = [
@@ -27,44 +29,56 @@ const nombresCalles = [
 ]
 
 export function Afiche() {
-  return <svg className="arte" viewBox="0 0 609.49 812.65" focusable="false">
-    <defs>
-      <image id="barrio" href="/arte/mapa.svg" y="-650" width="609.49" height="2112.65" />
-      <clipPath id="recorte-torre"><path d={siluetaTorre}/></clipPath>
-      <filter id="halo-torre">
-        <feGaussianBlur stdDeviation="5"/>
-      </filter>
-      <clipPath id="zona-torre"><path d={reserva} /></clipPath>
-      <clipPath id="sin-torre"><path clipRule="evenodd" d={'M0 -650H609.49V1462.65H0Z ' + reserva}/></clipPath>
-      <clipPath id="levantamiento"><rect className="altura" x="326" y="165" width="198" height="312"/></clipPath>
-    </defs>
-    <use href="#barrio" clipPath="url(#sin-torre)" aria-hidden="true"/>
-    <g className="nombres-calles" fill="#325362" fontFamily="Raleway" fontSize="11.6"
-      fontWeight="400" style={{ userSelect: 'text' }}>
-      {nombresCalles.map(({nombre, x, y, angulo, ancho}) =>
-        <text key={nombre} transform={`translate(${x} ${y}) rotate(${angulo})`}
-          textLength={ancho} lengthAdjust="spacing">{nombre}</text>
-      )}
-    </g>
-    <g clipPath="url(#levantamiento)">
-      <use href="#barrio" clipPath="url(#zona-torre)" aria-hidden="true"/>
-      <svg {...encuadreTorre} viewBox="0 0 650 1045" preserveAspectRatio="none" overflow="visible">
-        <a className="torre-enlace" href={evento.maps} target="_blank" rel="noopener noreferrer"
-          aria-label="Torre BNC en Google Maps" tabIndex={0}>
-          <path className="torre-halo" d={siluetaTorre} fill="none" stroke="white" strokeWidth="7"
-            filter="url(#halo-torre)" pointerEvents="none" aria-hidden="true"/>
-          <path className="torre-silueta" d={siluetaTorre} fill="var(--fondo-afiche)" aria-hidden="true"/>
-          <image href="/arte/torre.webp" width="650" height="1045" clipPath="url(#recorte-torre)"
-            pointerEvents="none" aria-hidden="true"/>
-        </a>
-      </svg>
-    </g>
-    <image className="logo" href="/arte/logo.svg" width="609.49" height="812.65" aria-hidden="true"/>
-    <text className="rotulo" y="236" fill="white" fontFamily="Raleway" fontSize="26.8"
-      fontWeight="100" textAnchor="middle" aria-hidden="true">
-      <tspan x="242">{evento.rotulo[0]}</tspan>
-      <tspan x="242" dy="27">{evento.rotulo[1]}</tspan>
-    </text>
-    <image className="mensaje" href="/arte/mensaje.svg" width="609.49" height="812.65" aria-hidden="true"/>
-  </svg>
+  return <>
+    <svg className="arte" viewBox="0 0 609.49 812.65" focusable="false">
+      <defs>
+        <image id="barrio" href="/arte/mapa.svg" y="-650" width="609.49" height="2112.65" />
+        <clipPath id="recorte-torre"><path d={siluetaTorre}/></clipPath>
+        <filter id="halo-torre">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+        <clipPath id="zona-torre"><path d={reserva} /></clipPath>
+        <clipPath id="sin-torre"><path clipRule="evenodd" d={'M0 -650H609.49V1462.65H0Z ' + reserva}/></clipPath>
+      </defs>
+      <use href="#barrio" clipPath="url(#sin-torre)" aria-hidden="true"/>
+      <g className="nombres-calles" fill="#325362" fontFamily="Raleway" fontSize="11.6"
+        fontWeight="400" style={{ userSelect: 'text' }}>
+        {nombresCalles.map(({nombre, x, y, angulo, ancho}) =>
+          <text key={nombre} transform={`translate(${x} ${y}) rotate(${angulo})`}
+            textLength={ancho} lengthAdjust="spacing">{nombre}</text>
+        )}
+      </g>
+      <image className="logo" href="/arte/logo.svg" width="609.49" height="812.65" aria-hidden="true"/>
+      <text className="rotulo" y="236" fill="white" fontFamily="Raleway" fontSize="26.8"
+        fontWeight="100" textAnchor="middle" aria-hidden="true">
+        <tspan x="242">{evento.rotulo[0]}</tspan>
+        <tspan x="242" dy="27">{evento.rotulo[1]}</tspan>
+      </text>
+      <image className="mensaje" href="/arte/mensaje.svg" width="609.49" height="812.65" aria-hidden="true"/>
+    </svg>
+    <div className="marco-torre" style={{
+      left: `${ventanaTorre.x * escalaPlano}%`,
+      top: `${ventanaTorre.y * escalaPlano}cqw`,
+      width: `${ventanaTorre.ancho * escalaPlano}%`,
+      height: `${ventanaTorre.alto * escalaPlano}cqw`,
+    }}>
+      <div className="cortina-torre">
+        <div className="altura">
+          <svg viewBox={`${ventanaTorre.x} ${ventanaTorre.y} ${ventanaTorre.ancho} ${ventanaTorre.alto}`} focusable="false">
+            <use href="#barrio" clipPath="url(#zona-torre)" aria-hidden="true"/>
+            <svg {...encuadreTorre} viewBox="0 0 650 1045" preserveAspectRatio="none" overflow="visible">
+              <a className="torre-enlace" href={evento.maps} target="_blank" rel="noopener noreferrer"
+                aria-label="Torre BNC en Google Maps" tabIndex={0}>
+                <path className="torre-halo" d={siluetaTorre} fill="none" stroke="white" strokeWidth="7"
+                  filter="url(#halo-torre)" pointerEvents="none" aria-hidden="true"/>
+                <path className="torre-silueta" d={siluetaTorre} fill="var(--fondo-afiche)" aria-hidden="true"/>
+                <image href="/arte/torre.webp" width="650" height="1045" clipPath="url(#recorte-torre)"
+                  pointerEvents="none" aria-hidden="true"/>
+              </a>
+            </svg>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </>
 }

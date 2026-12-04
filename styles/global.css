@@ -12,10 +12,11 @@
 }
 :root {
   --azul: #063547;
+  --fondo-afiche: #0b3546;
   --papel: #f2eae6;
   font-family: Outfit, sans-serif;
   color: white;
-  background: #0b3546;
+  background: var(--fondo-afiche);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -27,27 +28,22 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-off
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .escena {
-  display: grid; min-height: 100svh; place-items: center;
+  display: grid; min-height: 100svh; min-height: 100dvh;
+  place-items: center; overflow: hidden;
 }
 .soporte { width: 100%; max-width: 44rem; container-type: inline-size; }
 @media (min-width: 700px) {
   .soporte { width: clamp(28rem, 75svh, 44rem); }
 }
 .afiche {
-  isolation: isolate; position: relative; overflow: hidden;
+  isolation: isolate; position: relative;
   min-height: 133.334cqw; padding: 96.4cqw 0 6cqw;
-  background-color: #0b3546;
 }
-.arte { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; }
+.arte { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; overflow: visible; }
 .arte > image, .arte > .rotulo { pointer-events: none; }
 .torre-enlace { cursor: pointer; }
 .torre-halo { opacity: .3; }
 .torre-enlace:is(:hover, :focus-visible) .torre-halo { animation: none; opacity: .68; }
-.continuacion {
-  position: absolute; z-index: -1; inset: 133.332cqw 0 0;
-  background: url('/arte/mapa.webp') center bottom / 100% auto no-repeat;
-  transform: scaleY(-1);
-}
 .ticket {
   width: min(87%, 23.5rem); margin-inline: auto; position: relative;
   border-radius: .62rem; background: #073647; color: #fff;

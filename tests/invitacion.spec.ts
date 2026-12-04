@@ -21,6 +21,8 @@ for (const ancho of [320, 390, 430]) {
     page.on('pageerror', e => errores.push(e))
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('.rotulo tspan')).toHaveText(['un nuevo lugar', 'de encuentro'])
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Socado · un nuevo lugar de encuentro')
     await expect(page.getByRole('link', { name: /Abrir en Google Maps/ })).toHaveAttribute('href', 'https://maps.app.goo.gl/HyTpspYDvZEJmTQE8')
     await expect(page.locator('body')).not.toContainText(/7:00|20:00|hot desk|café gratis/i)
     const afiche = (await page.locator('.afiche').boundingBox())!
@@ -36,7 +38,23 @@ for (const ancho of [320, 390, 430]) {
     const region = { left: 0, top: 0, width: ancho, height: alto }
     const original = await sharp('referencias/invitacion-original.png').resize({width: ancho}).extract(region).removeAlpha().raw().toBuffer()
     const actual = await sharp(captura).extract(region).removeAlpha().raw().toBuffer()
-    const diferencia = actual.reduce((s, v, i) => s + Math.abs(v - original[i]), 0) / actual.length
+    // El rótulo cambió respecto al PNG maestro de 750 px de ancho.
+    const escala = ancho / 750
+    const izquierda = Math.floor(175 * escala)
+    const derecha = Math.ceil(417 * escala)
+    const arriba = Math.floor(218 * escala)
+    const abajo = Math.ceil(336 * escala)
+    let suma = 0
+    let canales = 0
+    for (let i = 0; i < actual.length; i++) {
+      const pixel = Math.floor(i / 3)
+      const x = pixel % ancho
+      const y = Math.floor(pixel / ancho)
+      if (x >= izquierda && x < derecha && y >= arriba && y < abajo) continue
+      suma += Math.abs(actual[i] - original[i])
+      canales++
+    }
+    const diferencia = suma / canales
     expect(diferencia).toBeLessThan(5)
     expect(errores).toEqual([])
   })
@@ -52,6 +70,28 @@ test('El ticket admite texto ampliado y abre el pin desde el móvil', async ({pa
   const ventana = page.waitForEvent('popup')
   await entrada.click()
   await expect(await ventana).toHaveURL('https://maps.app.goo.gl/HyTpspYDvZEJmTQE8')
+})
+
+test('El mapa vectorial cubre los bordes superior e inferior en móviles altos', async ({page, request}) => {
+  const respuesta = await request.get('/arte/mapa.svg')
+  expect(respuesta.ok()).toBeTruthy()
+  const svg = await respuesta.text()
+  expect(svg).toContain('<path')
+  expect(svg).not.toMatch(/<image\b|data:image/i)
+
+  for (const [width, height] of [[390, 844], [320, 960]]) {
+    await page.setViewportSize({width, height})
+    await page.goto('/')
+    const captura = await page.screenshot()
+    const franja = 48
+    for (const top of [0, height - franja]) {
+      const pixeles = await sharp(captura).extract({left: 0, top, width, height: franja})
+        .removeAlpha().raw().toBuffer()
+      // El canal verde del azul de fondo vale 53. Las calles tienen trazos más claros.
+      const trazos = pixeles.filter((valor, i) => i % 3 === 1 && valor > 62)
+      expect(trazos.length).toBeGreaterThan(width * franja * .01)
+    }
+  }
 })
 
 test('La torre abre el mismo pin del ticket y respeta el movimiento reducido', async ({browser, baseURL}) => {
@@ -111,15 +151,17 @@ test('La sesión abierta cruza el nuevo corte y puede consultar sus beneficios',
   await ver.click()
   await expect(page.getByRole('heading', {name:'Tus beneficios'})).toBeInViewport()
   const grupos = page.locator('#beneficios article')
-  await expect(grupos.nth(0).getByRole('listitem')).toHaveCount(3)
-  await expect(grupos.nth(1).getByRole('listitem')).toHaveCount(2)
-  await expect(grupos.nth(0).getByRole('heading', {name: 'Workclub'}).locator('img')).toHaveAttribute('src', '/arte/workclub.svg')
+  await expect(grupos.nth(0).getByRole('heading', {name: 'Socado Café'})).toBeVisible()
+  await expect(grupos.nth(0).getByRole('listitem')).toHaveCount(2)
+  await expect(grupos.nth(1).getByRole('listitem')).toHaveCount(3)
+  await expect(grupos.nth(1).getByRole('heading', {name: 'Workclub'}).locator('img')).toHaveAttribute('src', '/arte/workclub.svg')
+  await expect(grupos.nth(1).getByText('Proximamente en enero 2027 podrás acceder a estos beneficios', {exact: true})).toBeVisible()
   await expect(page.getByRole('link', {name: 'Conoce Workclub'})).toHaveAttribute('href', evento.workclub)
   await expect(page.locator('.delivery-beneficio')).toHaveCount(0)
 })
 
 test('Ajustar la hora se refleja solo y también al volver a la página o a la red', async ({page}) => {
-  await reloj('2026-12-08T19:12:00-04:00')
+  await reloj('2026-12-08T19:12:00-04:00', '19:00')
   await page.goto('/')
   const seccion = page.locator('#beneficios')
   await expect(seccion).toBeVisible()

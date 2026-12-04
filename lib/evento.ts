@@ -1,4 +1,5 @@
 export const evento = {
+  rotulo: ['un nuevo lugar', 'de encuentro'],
   fecha: '2026-12-08',
   zona: '-04:00',
   horaBeneficios: '20:00',

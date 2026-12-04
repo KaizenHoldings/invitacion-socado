@@ -5,6 +5,7 @@ import { Ticket } from '../components/Ticket'
 import { Beneficios } from '../components/Beneficios'
 import { useFase } from '../components/useFase'
 import { sinCache, estadoActual, vistaDeEnsayo } from '../lib/horario'
+import { evento } from '../lib/evento'
 import type { Estado, Vista } from '../lib/evento'
 
 type Props = { inicial: Estado, vista: Vista, origen: string }
@@ -38,16 +39,15 @@ export default function Invitacion({ inicial, vista, origen }: Props) {
       <meta property="og:image:alt" content="Invitación de Socado a la apertura en la Torre BNC"/>
       {origen && <meta property="og:url" content={origen + '/'}/>}
       {vista && <meta name="robots" content="noindex,nofollow"/>}
-      <link rel="preload" as="image" href="/arte/mapa.webp"/>
+      <link rel="preload" as="image" href="/arte/mapa.svg"/>
       <link rel="preload" as="image" href="/arte/torre.webp"/>
       <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fuentes/raleway.woff2"/>
     </Head>
     <main>
       <div className="escena"><div className="soporte"><div className="afiche">
-        <h1 className="solo-lector">Socado · Save the date</h1>
+        <h1 className="solo-lector">Socado · {evento.rotulo.join(' ')}</h1>
         <p className="solo-lector">Una nueva forma de vivir Socado está por llegar</p>
         <p className="solo-lector">8 de diciembre de 2026. Apertura en La Castellana, Caracas.</p>
-        <div className="continuacion" aria-hidden="true"/>
         <Afiche/>
         <Ticket abierto={!!beneficios}/>
       </div></div></div>

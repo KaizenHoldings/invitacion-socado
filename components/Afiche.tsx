@@ -16,19 +16,36 @@ const siluetaTorre = `
 `
 const encuadreTorre = { x: 331.22, y: 172.73, width: 185.76, height: 299.28 }
 
+// Origen de la línea base, ángulo y ancho medidos en el mapa.
+const nombresCalles = [
+  { nombre: 'AV. EUGENIO MENDOZA', x: 42.53, y: 191.70, angulo: 43.8, ancho: 121.96 },
+  { nombre: 'AV. EL ÁVILA', x: 318.21, y: 144.41, angulo: -29, ancho: 61.56 },
+  { nombre: 'AV. BLANDÍN', x: 504.77, y: 187.32, angulo: -51.75, ancho: 63.74 },
+  { nombre: 'AV. LOS CHAGUARAMOS', x: 409.63, y: 477.33, angulo: -28.85, ancho: 124.23 },
+  { nombre: 'AV. PRINCIPAL DE LA CASTELLANA', x: 446.39, y: 544.34, angulo: 43.4, ancho: 176.75 },
+  { nombre: 'C. JOSÉ ÁNGEL LAMAS', x: 173.80, y: 618.29, angulo: -29.85, ancho: 114.87 },
+]
+
 export function Afiche() {
   return <svg className="arte" viewBox="0 0 609.49 812.65" focusable="false">
     <defs>
-      <image id="barrio" href="/arte/mapa.webp" x="-.15" width="609.84" height="812.88" preserveAspectRatio="none" />
+      <image id="barrio" href="/arte/mapa.svg" y="-650" width="609.49" height="2112.65" />
       <clipPath id="recorte-torre"><path d={siluetaTorre}/></clipPath>
       <filter id="halo-torre">
         <feGaussianBlur stdDeviation="5"/>
       </filter>
       <clipPath id="zona-torre"><path d={reserva} /></clipPath>
-      <clipPath id="sin-torre"><path clipRule="evenodd" d={'M-1 -1H611V814H-1Z ' + reserva}/></clipPath>
+      <clipPath id="sin-torre"><path clipRule="evenodd" d={'M0 -650H609.49V1462.65H0Z ' + reserva}/></clipPath>
       <clipPath id="levantamiento"><rect className="altura" x="326" y="165" width="198" height="312"/></clipPath>
     </defs>
     <use href="#barrio" clipPath="url(#sin-torre)" aria-hidden="true"/>
+    <g className="nombres-calles" fill="#325362" fontFamily="Raleway" fontSize="11.6"
+      fontWeight="400" style={{ userSelect: 'text' }}>
+      {nombresCalles.map(({nombre, x, y, angulo, ancho}) =>
+        <text key={nombre} transform={`translate(${x} ${y}) rotate(${angulo})`}
+          textLength={ancho} lengthAdjust="spacing">{nombre}</text>
+      )}
+    </g>
     <g clipPath="url(#levantamiento)">
       <use href="#barrio" clipPath="url(#zona-torre)" aria-hidden="true"/>
       <svg {...encuadreTorre} viewBox="0 0 650 1045" preserveAspectRatio="none" overflow="visible">
@@ -36,29 +53,18 @@ export function Afiche() {
           aria-label="Torre BNC en Google Maps" tabIndex={0}>
           <path className="torre-halo" d={siluetaTorre} fill="none" stroke="white" strokeWidth="7"
             filter="url(#halo-torre)" pointerEvents="none" aria-hidden="true"/>
-          <path className="torre-silueta" d={siluetaTorre} fill="#0b3546" aria-hidden="true"/>
+          <path className="torre-silueta" d={siluetaTorre} fill="var(--fondo-afiche)" aria-hidden="true"/>
           <image href="/arte/torre.webp" width="650" height="1045" clipPath="url(#recorte-torre)"
             pointerEvents="none" aria-hidden="true"/>
         </a>
       </svg>
     </g>
     <image className="logo" href="/arte/logo.svg" width="609.49" height="812.65" aria-hidden="true"/>
-    <g className="rotulo" aria-hidden="true">
-      <g fill="#083646" stroke="#083646" strokeWidth="14.33">
-        <rect x="152.28" y="219.2" width="141.48" height="44.11" rx="6.51"/>
-        <Letras />
-      </g>
-      <rect fill="#fff" x="152.28" y="219.2" width="141.48" height="44.11" rx="6.51"/>
-      <g fill="#fff"><Letras visible /></g>
-    </g>
+    <text className="rotulo" y="236" fill="white" fontFamily="Raleway" fontSize="26.8"
+      fontWeight="100" textAnchor="middle" aria-hidden="true">
+      <tspan x="242">{evento.rotulo[0]}</tspan>
+      <tspan x="242" dy="27">{evento.rotulo[1]}</tspan>
+    </text>
     <image className="mensaje" href="/arte/mensaje.svg" width="609.49" height="812.65" aria-hidden="true"/>
   </svg>
-}
-
-function Letras({ visible = false }: { visible?: boolean }) {
-  return <g fontFamily="Raleway" fontSize="45.48" fontWeight="700">
-    <text x="152.28" y="215.42">save</text>
-    <text x="255.63" y="215.42" fontWeight="300" fontSize="25.99">the</text>
-    <text x="162.7" y="256.34" xmlSpace="preserve" fill={visible ? '#073647' : undefined}>{' date'}</text>
-  </g>
 }

@@ -3,7 +3,7 @@ import { mkdir, writeFile, rename } from 'node:fs/promises'
 import sharp from 'sharp'
 import { evento } from '../lib/evento'
 
-async function reloj(ahoraInicial: string, horaBeneficios = '20:00', avanzar = false) {
+async function reloj(ahoraInicial: string, horaBeneficios?: string, avanzar = false) {
   await mkdir('test-results', { recursive: true })
   const ruta = 'test-results/reloj.json'
   await writeFile(ruta + '.tmp', JSON.stringify({
@@ -24,7 +24,7 @@ for (const ancho of [320, 390, 430]) {
     await expect(page.locator('.rotulo tspan')).toHaveText(['un nuevo lugar', 'de encuentro'])
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Socado · un nuevo lugar de encuentro')
     await expect(page.getByRole('link', { name: /Abrir en Google Maps/ })).toHaveAttribute('href', 'https://maps.app.goo.gl/HyTpspYDvZEJmTQE8')
-    await expect(page.locator('body')).not.toContainText(/7:00|20:00|hot desk|café gratis/i)
+    await expect(page.locator('body')).not.toContainText(/7:00|17:30|hot desk|café gratis/i)
     const afiche = (await page.locator('.afiche').boundingBox())!
     const ticket = (await page.locator('.ticket').boundingBox())!
     expect(ticket.y).toBeCloseTo(afiche.y + ancho * .996, 0)
@@ -126,8 +126,8 @@ test('La torre abre el mismo pin del ticket y respeta el movimiento reducido', a
 
 test('Corte inclusivo en Caracas, HTML del servidor y caché', async ({request}) => {
   for (const [iso, abierto] of [
-    ['2026-12-08T19:59:59-04:00', false],
-    ['2026-12-08T20:00:00-04:00', true]
+    ['2026-12-08T17:29:59-04:00', false],
+    ['2026-12-08T17:30:00-04:00', true]
   ] as const) {
     await reloj(iso)
     const html = await request.get('/?vista=beneficios')
@@ -140,7 +140,7 @@ test('Corte inclusivo en Caracas, HTML del servidor y caché', async ({request})
 })
 
 test('La sesión abierta cruza el nuevo corte y puede consultar sus beneficios', async ({page}) => {
-  await reloj('2026-12-08T19:29:57-04:00', '19:30', true)
+  await reloj('2026-12-08T17:29:57-04:00', undefined, true)
   await page.goto('/')
   await expect(page.getByRole('link', {name:'Ver mis beneficios'})).toHaveCount(0)
   await page.evaluate(() => { document.documentElement.dataset.sesion = 'abierta' })
@@ -176,7 +176,7 @@ test('Ajustar la hora se refleja solo y también al volver a la página o a la r
   await expect(seccion).toHaveCount(0)
 })
 
-test('La entrada móvil usa fundidos y muestra el ticket si falla la descarga o el ritmo', async ({page}) => {
+test('La torre se revela desde la base en móvil y el ticket aparece si falla la descarga', async ({page}) => {
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
   let liberar = () => {}
@@ -193,10 +193,38 @@ test('La entrada móvil usa fundidos y muestra el ticket si falla la descarga o 
     liberar()
   }
   await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
-  await expect(page.locator('.marco-torre')).toHaveCSS('animation-name', 'aparecer')
-  await expect(page.locator('.cortina-torre')).toHaveCSS('animation-name', 'none')
-  await expect(page.locator('.altura')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.cortina-torre')).toHaveCSS('animation-name', 'subir-cortina')
+  await expect(page.locator('.altura')).toHaveCSS('animation-name', 'anclar-torre')
   await expect(page.locator('.torre-halo')).toHaveCSS('animation-name', 'none')
+
+  const cuadros = await page.evaluate(() => {
+    const marco = document.querySelector('.marco-torre')!.getBoundingClientRect()
+    const cortina = document.querySelector('.cortina-torre')!
+    const torre = document.querySelector('.altura')!
+    const animaciones = document.getAnimations()
+    const duracion = cortina.getAnimations()[0].effect!.getTiming()
+    const inicio = duracion.delay!
+    return [inicio - 1, inicio + Number(duracion.duration) / 2, inicio + Number(duracion.duration) + 1]
+      .map(tiempo => {
+        for (const animacion of animaciones) {
+          animacion.pause()
+          animacion.currentTime = tiempo
+        }
+        return {
+          recorte: (cortina.getBoundingClientRect().top - marco.top) / marco.height,
+          torre: torre.getBoundingClientRect().top - marco.top,
+          logo: getComputedStyle(document.querySelector('.logo')!).opacity,
+          rotulo: getComputedStyle(document.querySelector('.rotulo')!).opacity,
+          mensaje: getComputedStyle(document.querySelector('.mensaje')!).opacity,
+        }
+      })
+  })
+  expect(cuadros[0].recorte).toBeCloseTo(1, 2)
+  expect(cuadros[1].recorte).toBeGreaterThan(0)
+  expect(cuadros[1].recorte).toBeLessThan(1)
+  expect(cuadros[2].recorte).toBeCloseTo(0, 2)
+  expect(cuadros[1].torre).toBeCloseTo(0, 1)
+  expect(cuadros[1]).toMatchObject({logo: '1', rotulo: '1', mensaje: '0'})
 
   await page.unroute('**/arte/torre.webp')
   await page.route('**/arte/torre.webp', route => route.abort())
@@ -204,16 +232,7 @@ test('La entrada móvil usa fundidos y muestra el ticket si falla la descarga o 
   await expect(page.locator('html')).not.toHaveAttribute('data-entrada-afiche')
   await expect(page.locator('.ticket')).toBeVisible()
 
-  await page.unroute('**/arte/torre.webp')
-  await page.addInitScript(() => {
-    const cuadroSiguiente = requestAnimationFrame.bind(window)
-    let cuadros = 0
-    window.requestAnimationFrame = callback => cuadroSiguiente(ahora => callback(ahora + 70 * cuadros++))
-  })
-  await page.reload()
-  await expect(page.locator('html')).not.toHaveAttribute('data-entrada-afiche')
-  await expect(page.locator('.ticket')).toBeVisible()
-  await expect(page.locator('.marco-torre')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.cortina-torre')).toHaveCSS('animation-name', 'none')
 })
 
 test('Orden de entrada, escritorio y paisaje', async ({page}) => {
@@ -221,7 +240,7 @@ test('Orden de entrada, escritorio y paisaje', async ({page}) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
   await expect(page.locator('.torre-halo')).toHaveCSS('animation-name', 'pulso-torre')
-  const tiempos = await page.evaluate(() => ['.altura','.logo','.rotulo','.mensaje','.ticket'].map(sel => {
+  const tiempos = await page.evaluate(() => ['.logo','.rotulo','.altura','.mensaje','.ticket'].map(sel => {
     const estilo = getComputedStyle(document.querySelector(sel)!)
     return [parseFloat(estilo.animationDelay), parseFloat(estilo.animationDuration)]
   }))
@@ -230,7 +249,7 @@ test('Orden de entrada, escritorio y paisaje', async ({page}) => {
     expect(duracion).toBeGreaterThan(0)
     if (i > 0) {
       expect(inicio).toBeGreaterThan(tiempos[i - 1][0])
-      expect(inicio).toBeLessThan(tiempos[i - 1][0] + tiempos[i - 1][1])
+      expect(inicio).toBeCloseTo(tiempos[i - 1][0] + tiempos[i - 1][1], 3)
     }
   }
   for (const [width,height] of [[1366,768],[844,390]]) {

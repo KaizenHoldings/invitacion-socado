@@ -2,7 +2,7 @@ export const evento = {
   rotulo: ['un nuevo lugar', 'de encuentro'],
   fecha: '2026-12-08',
   zona: '-04:00',
-  horaBeneficios: '20:00',
+  horaBeneficios: '17:30',
   direccion: ['Av. Blandín con San Felipe,', 'La Castellana, Caracas.'],
   maps: 'https://maps.app.goo.gl/HyTpspYDvZEJmTQE8',
   workclub: 'https://socadocafe.com/workclub'

@@ -5,8 +5,8 @@
 | Momento en America/Caracas | Comportamiento público esperado |
 | --- | --- |
 | Martes 1 de diciembre de 2026 | Comienza la distribución. Para ese día la invitación debe estar activa en la URL del subdominio. |
-| Martes 8 de diciembre de 2026, antes de las 20:00 | Continúa la fase de intriga. |
-| Martes 8 de diciembre de 2026, desde las 20:00 inclusive | La misma URL muestra los beneficios exclusivos. |
+| Martes 8 de diciembre de 2026, antes de las 17:30 | Continúa la fase de intriga. |
+| Martes 8 de diciembre de 2026, desde las 17:30 inclusive | La misma URL muestra los beneficios exclusivos. |
 
 El 1 de diciembre es la fecha de distribución. El evento se celebra el 8 de diciembre. La hora de publicación de los beneficios es configurable y sólo se usa como control operativo. CLAS/Crack comunica directamente los horarios de cada tanda de invitados. El equipo puede revisar la invitación antes del envío mediante una vista de ensayo.
 

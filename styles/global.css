@@ -41,7 +41,8 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-off
 }
 .arte { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; overflow: visible; }
 .capa-afiche, .marco-torre { position: absolute; pointer-events: none; }
-.capa-afiche { top: 0; left: 0; contain: paint; }
+.capa-afiche, .marco-torre { contain: paint; }
+.capa-afiche { top: 0; left: 0; }
 .capa-afiche > svg { position: absolute; top: 0; left: 0; display: block; width: 100cqw; height: auto; }
 .cortina-torre, .altura, .altura > svg { width: 100%; height: 100%; }
 .cortina-torre { overflow: hidden; }
@@ -149,44 +150,37 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #eda57b; outline-off
     transform: translate(2px, -1px);
   }
   .afiche {
-    --inicio-logo: .49s;
-    --inicio-rotulo: .84s;
-    --inicio-mensaje: 1.20s;
-    --inicio-ticket: 1.58s;
-    --duracion-ticket: .40s;
+    --duracion-fundido: .34s;
+    --duracion-torre: .72s;
+    --easing-torre: cubic-bezier(.38,.05,.25,1);
+    --inicio-rotulo: var(--duracion-fundido);
+    --inicio-torre: calc(var(--inicio-rotulo) + var(--duracion-fundido));
+    --inicio-mensaje: calc(var(--inicio-torre) + var(--duracion-torre));
+    --inicio-ticket: calc(var(--inicio-mensaje) + var(--duracion-fundido));
+    --duracion-ticket: .42s;
   }
   [data-entrada-afiche="cargando"] :is(.marco-torre, .capa-afiche, .ticket) {
     visibility: hidden;
   }
-  [data-entrada-afiche="lista"] .marco-torre { animation: aparecer .56s ease-out backwards; }
-  [data-entrada-afiche="lista"] .logo { animation: aparecer .42s ease-out var(--inicio-logo) backwards; }
-  [data-entrada-afiche="lista"] .rotulo { animation: aparecer .42s ease-out var(--inicio-rotulo) backwards; }
-  [data-entrada-afiche="lista"] .mensaje { animation: aparecer .46s ease-out var(--inicio-mensaje) backwards; }
+  [data-entrada-afiche="lista"] .logo { animation: aparecer var(--duracion-fundido) ease-out backwards; }
+  [data-entrada-afiche="lista"] .rotulo { animation: aparecer var(--duracion-fundido) ease-out var(--inicio-rotulo) backwards; }
+  /* La cortina sube y la torre compensa el desplazamiento para permanecer anclada. */
+  [data-entrada-afiche="lista"] .cortina-torre { animation: subir-cortina var(--duracion-torre) var(--easing-torre) var(--inicio-torre) backwards; }
+  [data-entrada-afiche="lista"] .altura { animation: anclar-torre var(--duracion-torre) var(--easing-torre) var(--inicio-torre) backwards; }
+  [data-entrada-afiche="lista"] .mensaje { animation: aparecer var(--duracion-fundido) ease-out var(--inicio-mensaje) backwards; }
   [data-entrada-afiche="lista"] .ticket { animation: aparecer var(--duracion-ticket) ease-out var(--inicio-ticket) backwards; }
-  [data-entrada-afiche="lista"] :is(.marco-torre, .ticket):focus-within { animation: none; }
+  [data-entrada-afiche="lista"] :is(.marco-torre:focus-within .cortina-torre, .marco-torre:focus-within .altura, .ticket:focus-within) {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 700px) and (hover: hover) and (pointer: fine) {
-  .afiche {
-    --duracion-torre: .88s;
-    --easing-torre: cubic-bezier(.38,.05,.25,1);
-    --inicio-logo: .85s;
-    --inicio-rotulo: 1.19s;
-    --inicio-mensaje: 1.53s;
-    --inicio-ticket: 1.89s;
-    --duracion-ticket: .48s;
-  }
-  [data-entrada-afiche="lista"] .marco-torre { animation: none; }
-  /* La cortina sube y la imagen compensa el desplazamiento para quedar anclada. */
-  [data-entrada-afiche="lista"] .cortina-torre { animation: subir-cortina var(--duracion-torre) var(--easing-torre) backwards; }
-  [data-entrada-afiche="lista"] .altura { animation: anclar-torre var(--duracion-torre) var(--easing-torre) backwards; }
-  [data-entrada-afiche="lista"] .marco-torre:focus-within :is(.cortina-torre, .altura) { animation: none; }
   :where(:root:not([data-entrada-afiche="cargando"])) .torre-halo {
     animation: pulso-torre 3.2s ease-in-out calc(var(--inicio-ticket) + var(--duracion-ticket)) infinite both;
   }
 }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
-@keyframes subir-cortina { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes anclar-torre { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes subir-cortina { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes anclar-torre { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
 @keyframes pulso-torre {
   0%, 100% { opacity: .15; }
   50% { opacity: .58; }

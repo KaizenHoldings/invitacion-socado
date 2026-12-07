@@ -1,6 +1,6 @@
 # Socado · Apertura en La Castellana
 
-Invitación para compartir el 1 de diciembre de 2026. La ruta pública es `/`. El servidor activa los beneficios el **8 de diciembre de 2026 a las 20:00 de Caracas**, equivalente a las 00:00 UTC del 9 de diciembre. El ticket abre el pin de la Torre BNC. Durante la segunda fase incorpora «Ver mis beneficios».
+Invitación para compartir el 1 de diciembre de 2026. La ruta pública es `/`. El servidor activa los beneficios el **8 de diciembre de 2026 a las 17:30 de Caracas**, equivalente a las 21:30 UTC del mismo día. El ticket abre el pin de la Torre BNC. Durante la segunda fase incorpora «Ver mis beneficios».
 
 **Operación del evento** · [Cambiar la hora en producción](#cambiar-la-hora-en-producción) · [Abrir almacenamiento de Vercel](https://vercel.com/d?title=Go+to+Storage&to=%2F%5Bteam%5D%2F~%2Fstores)
 
@@ -42,7 +42,7 @@ Edita y guarda `horaBeneficios` en ese archivo para probar un adelanto o una pos
 
 ```json
 {
-  "horaBeneficios": "20:00"
+  "horaBeneficios": "17:30"
 }
 ```
 

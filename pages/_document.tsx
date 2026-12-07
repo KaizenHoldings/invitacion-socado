@@ -13,18 +13,13 @@ const prepararEntrada = `(() => {
     if (conAnimacion) estado.entradaAfiche = 'lista';
     else delete estado.entradaAfiche;
   };
-  const movil = matchMedia('(max-width: 699px), (hover: none), (pointer: coarse)').matches;
-  const limite = setTimeout(() => mostrar(false), movil ? 1800 : 2500);
+  const limite = setTimeout(() => mostrar(false), 3000);
   Promise.all(recursos.map(recurso => {
     const imagen = new Image();
     imagen.src = recurso.href;
     return imagen.decode();
   })).then(() => {
-    requestAnimationFrame(inicio => {
-      requestAnimationFrame(siguiente => {
-        requestAnimationFrame(fin => mostrar(Math.min(siguiente - inicio, fin - siguiente) <= 50));
-      });
-    });
+    requestAnimationFrame(() => mostrar(true));
   }, () => mostrar(false));
 })()`
 

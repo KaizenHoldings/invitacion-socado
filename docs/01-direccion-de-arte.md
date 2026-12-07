@@ -26,7 +26,7 @@ El archivo de Illustrator incluye imágenes incrustadas, grupos vectoriales, tex
 1. Trabaja a partir de una copia de producción. Conserva el original en referencias.
 2. Separa el mapa, la torre, el logo, «save the date» y el mensaje manteniendo el sistema de coordenadas del artboard. Inspecciona las capas para evitar duplicar la silueta de la torre durante la animación.
 3. Para construir las calles, anima máscaras siguiendo sus recorridos reales. Para elevar la torre, revela su ilustración desde la huella hasta la coronación. Cuida la nitidez de las líneas verticales durante el movimiento.
-4. Revela después el logo y, por último, el contenido y el ticket. Un recorrido de aproximadamente 3 segundos es un punto de partida ajustable.
+4. Sobre el mapa, revela en este orden el logo de Socado, «Un nuevo lugar de encuentro», la torre desde su base, «Una nueva forma de vivir Socado está por llegar» y el ticket.
 5. Con movimiento reducido, muestra directamente el estado final. Usa nombres accesibles y texto semántico para que el mensaje y la ubicación se puedan leer con lector de pantalla.
 6. Compara una captura final con el PNG de referencia a la misma escala. Comprueba que las únicas diferencias sustanciales sean el ticket, la omisión de la hora y las adaptaciones de legibilidad.
 

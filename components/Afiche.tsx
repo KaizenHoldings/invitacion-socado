@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { evento } from '../lib/evento'
 
 // Coordenadas del artboard de Illustrator. La reserva cubre ambas impresiones
@@ -17,6 +18,33 @@ const siluetaTorre = `
 const encuadreTorre = { x: 331.22, y: 172.73, width: 185.76, height: 299.28 }
 const ventanaTorre = { x: 326, y: 165, ancho: 198, alto: 312 }
 const escalaPlano = 100 / 609.49
+
+type MarcoPlano = { x: number, y: number, ancho: number, alto: number }
+
+function posicionEnPlano({ x, y, ancho, alto }: MarcoPlano) {
+  return {
+    left: `${x * escalaPlano}%`,
+    top: `${y * escalaPlano}cqw`,
+    width: `${ancho * escalaPlano}%`,
+    height: `${alto * escalaPlano}cqw`,
+  }
+}
+
+function CapaAfiche({ clase, marco, children }: { clase: string, marco: MarcoPlano, children: ReactNode }) {
+  const x = marco.x * escalaPlano
+  const y = marco.y * escalaPlano
+  return <div className={`capa-afiche ${clase}`} style={{
+    width: `${marco.ancho * escalaPlano}%`,
+    height: `${marco.alto * escalaPlano}cqw`,
+    transform: `translate(${x}cqw, ${y}cqw)`,
+  }} aria-hidden="true">
+    <svg viewBox="0 0 609.49 812.65" focusable="false" style={{
+      transform: `translate(${-x}cqw, ${-y}cqw)`,
+    }}>
+      {children}
+    </svg>
+  </div>
+}
 
 // Origen de la línea base, ángulo y ancho medidos en el mapa.
 const nombresCalles = [
@@ -48,20 +76,8 @@ export function Afiche() {
             textLength={ancho} lengthAdjust="spacing">{nombre}</text>
         )}
       </g>
-      <image className="logo" href="/arte/logo.svg" width="609.49" height="812.65" aria-hidden="true"/>
-      <text className="rotulo" y="236" fill="white" fontFamily="Raleway" fontSize="26.8"
-        fontWeight="100" textAnchor="middle" aria-hidden="true">
-        <tspan x="242">{evento.rotulo[0]}</tspan>
-        <tspan x="242" dy="27">{evento.rotulo[1]}</tspan>
-      </text>
-      <image className="mensaje" href="/arte/mensaje.svg" width="609.49" height="812.65" aria-hidden="true"/>
     </svg>
-    <div className="marco-torre" style={{
-      left: `${ventanaTorre.x * escalaPlano}%`,
-      top: `${ventanaTorre.y * escalaPlano}cqw`,
-      width: `${ventanaTorre.ancho * escalaPlano}%`,
-      height: `${ventanaTorre.alto * escalaPlano}cqw`,
-    }}>
+    <div className="marco-torre" style={posicionEnPlano(ventanaTorre)}>
       <div className="cortina-torre">
         <div className="altura">
           <svg viewBox={`${ventanaTorre.x} ${ventanaTorre.y} ${ventanaTorre.ancho} ${ventanaTorre.alto}`} focusable="false">
@@ -80,5 +96,17 @@ export function Afiche() {
         </div>
       </div>
     </div>
+    <CapaAfiche clase="logo" marco={{x: 45, y: 16, ancho: 165, alto: 124}}>
+      <image href="/arte/logo.svg" width="609.49" height="812.65"/>
+    </CapaAfiche>
+    <CapaAfiche clase="rotulo" marco={{x: 142, y: 196, ancho: 200, alto: 81}}>
+      <text y="236" fill="white" fontFamily="Raleway" fontSize="26.8" fontWeight="100" textAnchor="middle">
+        <tspan x="242">{evento.rotulo[0]}</tspan>
+        <tspan x="242" dy="27">{evento.rotulo[1]}</tspan>
+      </text>
+    </CapaAfiche>
+    <CapaAfiche clase="mensaje" marco={{x: 42, y: 473, ancho: 210, alto: 110}}>
+      <image href="/arte/mensaje.svg" width="609.49" height="812.65"/>
+    </CapaAfiche>
   </>
 }

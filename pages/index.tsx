@@ -39,8 +39,8 @@ export default function Invitacion({ inicial, vista, origen }: Props) {
       <meta property="og:image:alt" content="Invitación de Socado a la apertura en la Torre BNC"/>
       {origen && <meta property="og:url" content={origen + '/'}/>}
       {vista && <meta name="robots" content="noindex,nofollow"/>}
-      <link rel="preload" as="image" href="/arte/mapa.svg" data-arte-entrada=""/>
-      <link rel="preload" as="image" href="/arte/torre.webp" data-arte-entrada=""/>
+      <link rel="preload" as="image" href="/arte/mapa.svg" fetchPriority="high" data-arte-entrada=""/>
+      <link rel="preload" as="image" href="/arte/torre.webp" fetchPriority="high" data-arte-entrada=""/>
       <link rel="preload" as="image" href="/arte/logo.svg" data-arte-entrada=""/>
       <link rel="preload" as="image" href="/arte/mensaje.svg" data-arte-entrada=""/>
       <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fuentes/raleway.woff2"/>

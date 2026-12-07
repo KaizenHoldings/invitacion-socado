@@ -118,7 +118,7 @@ test('La torre abre el mismo pin del ticket y respeta el movimiento reducido', a
     await page.emulateMedia({reducedMotion: 'no-preference'})
     await torre.evaluate(enlace => (enlace as unknown as SVGAElement).blur())
     await page.mouse.move(2, 2)
-    await expect(halo).toHaveCSS('animation-name', 'pulso-torre')
+    await expect(halo).toHaveCSS('animation-name', 'none')
   } finally {
     await context.close()
   }
@@ -153,6 +153,7 @@ test('La sesión abierta cruza el nuevo corte y puede consultar sus beneficios',
   const grupos = page.locator('#beneficios article')
   await expect(grupos.nth(0).getByRole('heading', {name: 'Socado Café'})).toBeVisible()
   await expect(grupos.nth(0).getByRole('listitem')).toHaveCount(2)
+  await expect(grupos.nth(0).getByRole('link', {name: 'Conoce Socado Café'})).toHaveAttribute('href', 'https://socadocafe.com/')
   await expect(grupos.nth(1).getByRole('listitem')).toHaveCount(3)
   await expect(grupos.nth(1).getByRole('heading', {name: 'Workclub'}).locator('img')).toHaveAttribute('src', '/arte/workclub.svg')
   await expect(grupos.nth(1).getByText('Proximamente en enero 2027 podrás acceder a estos beneficios', {exact: true})).toBeVisible()
@@ -175,7 +176,8 @@ test('Ajustar la hora se refleja solo y también al volver a la página o a la r
   await expect(seccion).toHaveCount(0)
 })
 
-test('La entrada espera la ilustración y el ticket aparece si la descarga falla', async ({page}) => {
+test('La entrada móvil usa fundidos y muestra el ticket si falla la descarga o el ritmo', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
   let liberar = () => {}
   const descarga = new Promise<void>(resolve => { liberar = resolve })
@@ -191,18 +193,34 @@ test('La entrada espera la ilustración y el ticket aparece si la descarga falla
     liberar()
   }
   await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
+  await expect(page.locator('.marco-torre')).toHaveCSS('animation-name', 'aparecer')
+  await expect(page.locator('.cortina-torre')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.altura')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.torre-halo')).toHaveCSS('animation-name', 'none')
 
   await page.unroute('**/arte/torre.webp')
   await page.route('**/arte/torre.webp', route => route.abort())
   await page.reload()
   await expect(page.locator('html')).not.toHaveAttribute('data-entrada-afiche')
   await expect(page.locator('.ticket')).toBeVisible()
+
+  await page.unroute('**/arte/torre.webp')
+  await page.addInitScript(() => {
+    const cuadroSiguiente = requestAnimationFrame.bind(window)
+    let cuadros = 0
+    window.requestAnimationFrame = callback => cuadroSiguiente(ahora => callback(ahora + 70 * cuadros++))
+  })
+  await page.reload()
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada-afiche')
+  await expect(page.locator('.ticket')).toBeVisible()
+  await expect(page.locator('.marco-torre')).toHaveCSS('animation-name', 'none')
 })
 
 test('Orden de entrada, escritorio y paisaje', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-entrada-afiche', 'lista')
+  await expect(page.locator('.torre-halo')).toHaveCSS('animation-name', 'pulso-torre')
   const tiempos = await page.evaluate(() => ['.altura','.logo','.rotulo','.mensaje','.ticket'].map(sel => {
     const estilo = getComputedStyle(document.querySelector(sel)!)
     return [parseFloat(estilo.animationDelay), parseFloat(estilo.animationDuration)]

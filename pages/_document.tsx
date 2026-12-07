@@ -7,19 +7,25 @@ const prepararEntrada = `(() => {
   if (!recursos.length) return;
   const estado = document.documentElement.dataset;
   estado.entradaAfiche = 'cargando';
-  const mostrar = () => { delete estado.entradaAfiche; };
-  const limite = setTimeout(mostrar, 2500);
+  const mostrar = conAnimacion => {
+    if (estado.entradaAfiche !== 'cargando') return;
+    clearTimeout(limite);
+    if (conAnimacion) estado.entradaAfiche = 'lista';
+    else delete estado.entradaAfiche;
+  };
+  const movil = matchMedia('(max-width: 699px), (hover: none), (pointer: coarse)').matches;
+  const limite = setTimeout(() => mostrar(false), movil ? 1800 : 2500);
   Promise.all(recursos.map(recurso => {
     const imagen = new Image();
     imagen.src = recurso.href;
     return imagen.decode();
   })).then(() => {
-    clearTimeout(limite);
-    if (estado.entradaAfiche === 'cargando') estado.entradaAfiche = 'lista';
-  }, () => {
-    clearTimeout(limite);
-    mostrar();
-  });
+    requestAnimationFrame(inicio => {
+      requestAnimationFrame(siguiente => {
+        requestAnimationFrame(fin => mostrar(Math.min(siguiente - inicio, fin - siguiente) <= 50));
+      });
+    });
+  }, () => mostrar(false));
 })()`
 
 export default function Documento() {
